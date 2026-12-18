@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: food-ordering
+spec:
+  selector:
+    app: prometheus
+  ports:
+  - port: 9090
+    targetPort: 9090
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: food-ordering
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: &id001
+      app: prometheus
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v3.2.1
+        ports:
+        - containerPort: 9090
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        volumeMounts:
+        - name: scrape
+          mountPath: /etc/prometheus
+      automountServiceAccountToken: false
+      volumes:
+      - name: scrape
+        configMap:
+          name: scrape

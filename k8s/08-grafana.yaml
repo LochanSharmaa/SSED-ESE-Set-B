@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: food-ordering
+spec:
+  selector:
+    app: grafana
+  ports:
+  - port: 3000
+    targetPort: 3000
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: food-ordering
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: &id001
+      app: grafana
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:11.6.0
+        ports:
+        - containerPort: 3000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        env:
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: credentials
+              key: GRAFANA_PASSWORD
+        volumeMounts:
+        - name: source
+          mountPath: /etc/grafana/provisioning/datasources
+        - name: provider
+          mountPath: /etc/grafana/provisioning/dashboards
+        - name: dashboard
+          mountPath: /var/lib/food
+        - name: rules
+          mountPath: /etc/grafana/provisioning/alerting
+      automountServiceAccountToken: false
+      volumes:
+      - name: source
+        configMap:
+          name: source
+      - name: provider
+        configMap:
+          name: provider
+      - name: dashboard
+        configMap:
+          name: dashboard
+      - name: rules
+        configMap:
+          name: rules

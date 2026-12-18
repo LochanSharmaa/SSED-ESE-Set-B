@@ -1,0 +1,48 @@
+name: Food deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  verify:
+    if: github.repository == 'LochanSharmaa/SSED-ESE-Set-B'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: food
+      - name: Build and deploy
+        run: |
+          set -eu
+          for app in frontend backend; do
+            image=ghcr.io/lochansharmaa/food-$app:v1
+            docker build -t "$image" "$app"
+            kind load docker-image "$image" --name food
+          done
+          python3 credentials.py
+          kubectl apply -k .
+          kubectl -n food-ordering wait --for=condition=Available deployment --all --timeout=400s
+          kubectl -n food-ordering get pods,svc,pvc
+      - name: Exercise the proxy and monitoring
+        run: |
+          set -eu
+          for pair in frontend:8081:80 backend:8080:8080 grafana:3000:3000 prometheus:9090:9090; do
+            kubectl -n food-ordering port-forward svc/${pair%%:*} ${pair#*:} >/dev/null &
+          done
+          sleep 15
+          python3 verify.py
+      - name: Publish verified images
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for app in frontend backend; do
+            docker push ghcr.io/lochansharmaa/food-$app:v1
+          done
+      - if: failure()
+        run: kubectl -n food-ordering get pods,events

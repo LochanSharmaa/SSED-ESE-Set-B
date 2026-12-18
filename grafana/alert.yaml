@@ -1,0 +1,33 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: Food latency
+  folder: Food
+  interval: 15s
+  rules:
+  - uid: food-p95
+    title: Food API p95 above one second
+    for: 2m
+    condition: B
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: HTTP p95 exceeded one second for two minutes with at least 30 requests in five minutes.
+    data:
+    - refId: A
+      relativeTimeRange: {from: 300, to: 0}
+      datasourceUid: food-prom
+      model:
+        refId: A
+        datasource: {type: prometheus, uid: food-prom}
+        instant: true
+        range: false
+        expr: (histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))) and (sum(increase(http_server_requests_seconds_count[5m])) >= 30)
+    - refId: B
+      datasourceUid: __expr__
+      relativeTimeRange: {from: 0, to: 0}
+      model:
+        datasource: {type: __expr__, uid: __expr__}
+        refId: B
+        type: math
+        expression: "$A > 1"
