@@ -1,5 +1,13 @@
 # Campus Eats on Kubernetes
 
+## Verified deployment
+
+[Kind run 3](https://github.com/LochanSharmaa/SSED-ESE-Set-B/actions/runs/50258362913) passed on commit 920e5a8. Both v1 images were pushed to GHCR. The browser test placed an order and the controlled latency test reached Firing. [Download screenshots and rule state](https://github.com/LochanSharmaa/SSED-ESE-Set-B/actions/runs/50258362913/artifacts/17208729666) while signed in to GitHub before 18 March 2027.
+
+[Local cluster output](evidence/local-kind.txt) shows five ready pods, a bound PVC, a successful order, the UP target and all four query results. [Workflow excerpts](evidence/alert-and-images.txt) record the alert transitions and the frontend and backend digests, in that order.
+
+## Architecture
+
 The Angular client uses relative URLs. Nginx forwards /api/ to Spring Boot at backend:8080. Spring inserts demo orders into MySQL on the data PVC. The menu is static. Prometheus scrapes the backend directly every 15 seconds. Grafana reads the dashboard and alert from generated ConfigMaps.
 
 ## Build and deploy
@@ -78,3 +86,4 @@ kubectl -n food-ordering rollout status deployment/backend
 ```
 
 Restart the backend port forward after rollout. Allow the five-minute window to clear before checking recovery. The original assignment is in QUESTION.md.
+
