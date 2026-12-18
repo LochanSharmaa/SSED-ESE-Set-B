@@ -1,0 +1,26 @@
+Source: https://github.com/LochanSharmaa/SSED-ESE-Set-B/actions/runs/50255305815/attempts/2
+Selected output. Grafana restarted during the subsequent dashboard check.
+2026-12-18T08:23:19.3837751Z service/backend created
+2026-12-18T08:23:19.3959805Z service/frontend created
+2026-12-18T08:23:19.4051676Z service/grafana created
+2026-12-18T08:23:19.4137765Z service/mysql created
+2026-12-18T08:23:19.4217526Z service/prometheus created
+2026-12-18T08:24:00.3071689Z pod/backend-7b79585956-9q2jv      1/1     Running   2 (21s ago)   41s
+2026-12-18T08:24:00.3072503Z pod/frontend-578857fc8b-ttq95     1/1     Running   0             41s
+2026-12-18T08:24:00.3074012Z pod/mysql-dc68644d7-9cgxm         1/1     Running   0             41s
+2026-12-18T08:24:00.3075017Z pod/prometheus-65d746d7b6-c59zq   1/1     Running   0             41s
+2026-12-18T08:24:00.3076535Z service/backend      ClusterIP   10.96.8.144     <none>        8080/TCP       41s
+2026-12-18T08:24:00.3077145Z service/frontend     NodePort    10.96.130.180   <none>        80:30080/TCP   41s
+2026-12-18T08:24:00.3077727Z service/grafana      ClusterIP   10.96.26.200    <none>        3000/TCP       41s
+2026-12-18T08:24:00.3078468Z service/mysql        ClusterIP   10.96.205.221   <none>        3306/TCP       41s
+2026-12-18T08:24:00.3079073Z service/prometheus   ClusterIP   10.96.238.90    <none>        9090/TCP       41s
+2026-12-18T08:24:00.3080694Z persistentvolumeclaim/data   Bound    pvc-fcad3ba1-31aa-4bed-a91a-1d1044655e22   1Gi        RWO            standard       <unset>                 41s
+2026-12-18T08:25:05.8874653Z Menu [{'id': 1, 'name': 'Margherita Pizza', 'price': 249}, {'id': 2, 'name': 'Veg Burger', 'price': 129}, {'id': 3, 'name': 'Pasta Alfredo', 'price': 199}]
+2026-12-18T08:25:05.8899778Z Order {'orderId': 'FOOD-6e17f157-dd63-478d-b730-5cb53b2479dd', 'items': [{'id': 1, 'name': 'Margherita Pizza', 'price': 249}], 'message': 'Demo order received'}
+2026-12-18T08:25:05.8902266Z Health {"status":"ok"}
+2026-12-18T08:25:05.8903238Z http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.001"} 0
+2026-12-18T08:25:05.8904364Z [('http://backend.food-ordering.svc:8080/actuator/prometheus', 'up')]
+2026-12-18T08:25:11.0725102Z pod/backend-7b79585956-9q2jv      1/1     Running   2 (92s ago)   112s
+2026-12-18T08:25:11.0725921Z pod/frontend-578857fc8b-ttq95     1/1     Running   0             112s
+2026-12-18T08:25:11.0727519Z pod/mysql-dc68644d7-9cgxm         1/1     Running   0             112s
+2026-12-18T08:25:11.0728445Z pod/prometheus-65d746d7b6-c59zq   1/1     Running   0             112s
