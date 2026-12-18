@@ -1,0 +1,28 @@
+deployment.apps/mysql condition met
+deployment "backend" successfully rolled out
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/backend-66487dbc8-2wz4w       1/1     Running   0          47s
+pod/frontend-56755b5876-4lnr5     1/1     Running   0          5m44s
+pod/grafana-74ddff9d6b-6x2b5      1/1     Running   0          2m50s
+pod/mysql-7bc9846b74-8x95c        1/1     Running   0          13m
+pod/prometheus-769c45d9f5-28k85   1/1     Running   0          13m
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend      ClusterIP   10.96.165.97    <none>        8080/TCP       13m
+service/frontend     NodePort    10.96.42.23     <none>        80:30080/TCP   13m
+service/grafana      ClusterIP   10.96.103.52    <none>        3000/TCP       13m
+service/mysql        ClusterIP   10.96.110.226   <none>        3306/TCP       13m
+service/prometheus   ClusterIP   10.96.186.1     <none>        9090/TCP       13m
+
+NAME                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data   Bound    pvc-ed822171-4f47-483a-97d1-8afbdca705d8   1Gi        RWO            standard       <unset>                 13m
+Menu [{'price': 249, 'name': 'Margherita Pizza', 'id': 1}, {'price': 129, 'name': 'Veg Burger', 'id': 2}, {'price': 199, 'name': 'Pasta Alfredo', 'id': 3}]
+Order {'items': [{'price': 249, 'name': 'Margherita Pizza', 'id': 1}], 'orderId': 'FOOD-8eed8ecc-7728-4b4d-b165-37096d7d2a9a', 'message': 'Demo order received'}
+Health {"status":"ok"}
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.001"} 0
+[('http://backend.food-ordering.svc:8080/actuator/prometheus', 'up')]
+HTTP requests per second [{'metric': {}, 'value': [1797583235.972, '0.2717512296296296']}]
+95th percentile response time [{'metric': {}, 'value': [1797583235.98, '0.04043612854230942']}]
+HTTP 5xx responses per second [{'metric': {}, 'value': [1797583235.988, '0']}]
+Backend scrape availability [{'metric': {'__name__': 'up', 'instance': 'backend.food-ordering.svc:8080', 'job': 'food-ordering-spring'}, 'value': [1797583235.997, '1']}]
+Food API p95 above one second 2m
