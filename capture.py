@@ -38,4 +38,44 @@ with sync_playwright() as pw:
     capture("dashboard")
     page.goto(base + "/alerting/list")
     capture("alert-rules")
-    browser.close()
+    import subprocess
+    import time
+    import threading
+    from urllib.request import urlopen
+
+    def change_delay(value):
+        cmd = ["kubectl", "-n", "food-ordering"]
+        subprocess.run(cmd + ["set", "env", "deployment/backend", "DEMO_DELAY_MS" + value], check=True)
+        subprocess.run(cmd + ["rollout", "status", "deployment/backend", "--timeout=150s"], check=True)
+
+    stop = threading.Event()
+    def traffic():
+        while not stop.is_set():
+            try:
+                urlopen("http://localhost:8081/api/menu", timeout=6).read()
+            except OSError:
+                time.sleep(1)
+
+    try:
+        change_delay("=1500")
+        threading.Thread(target=traffic, daemon=True).start()
+        for attempt in range(24):
+            time.sleep(15)
+            response = page.request.get(base + "/api/prometheus/grafana/api/v1/rules")
+            if not response.ok:
+                continue
+            groups = response.json()["data"]["groups"]
+            states = [r["state"] for g in groups for r in g["rules"] if r.get("name") == "Food API p95 above one second"]
+            print("Latency alert", states, flush=True)
+            if "pending" in states or "firing" in states:
+                page.reload()
+                capture("alert-" + states[0])
+                (out / "alert-state.json").write_text(json.dumps(groups, indent=2))
+            if "firing" in states:
+                break
+        else:
+            raise RuntimeError("No firing state within the test window")
+    finally:
+        stop.set()
+        change_delay("-")
+        browser.close()

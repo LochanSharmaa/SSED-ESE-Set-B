@@ -67,7 +67,7 @@ Server errors per second. The dashboard adds a zero fallback for absent error se
 
 ## Controlled alert demonstration
 
-In a disposable lab, enable a 1.5 second delay only for menu requests. The alert evaluates every 15 seconds, requires 30 requests in five minutes and fires after two continuous minutes above one second. No data returns OK. Inspect Alerting → Alert rules → Food API p95 above one second. Capture Pending and Firing.
+In a disposable lab, enable a 1.5 second delay only for menu requests. The alert evaluates every 30 seconds, requires 30 requests in five minutes and fires after two continuous minutes above one second. No data returns OK. Inspect Alerting → Alert rules → Food API p95 above one second. Capture Pending and Firing.
 
 ```bash
 kubectl -n food-ordering set env deployment/backend DEMO_DELAY_MS=1500

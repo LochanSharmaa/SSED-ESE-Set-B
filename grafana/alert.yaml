@@ -3,7 +3,7 @@ groups:
 - orgId: 1
   name: Food latency
   folder: Food
-  interval: 15s
+  interval: 30s
   rules:
   - uid: food-p95
     title: Food API p95 above one second
