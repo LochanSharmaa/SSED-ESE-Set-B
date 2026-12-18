@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           for app in frontend backend; do
             image=ghcr.io/lochansharmaa/food-$app:v1
-            docker build -t "$image" "$app"
+            docker build -t "$image" "$app" || (sleep 15 && docker build -t "$image" "$app")
             kind load docker-image "$image" --name food
           done
           python3 credentials.py
@@ -68,3 +68,4 @@ jobs:
           kubectl -n food-ordering get pods,events
           kubectl -n food-ordering logs deploy/grafana --tail=40
           kubectl -n food-ordering logs deploy/backend --tail=30
+
