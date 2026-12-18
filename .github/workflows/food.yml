@@ -18,7 +18,7 @@ jobs:
           cluster_name: food
       - name: Build and deploy
         run: |
-          set -eu
+          set -euo pipefail
           for app in frontend backend; do
             image=ghcr.io/lochansharmaa/food-$app:v1
             docker build -t "$image" "$app"
@@ -30,12 +30,31 @@ jobs:
           kubectl -n food-ordering get pods,svc,pvc
       - name: Exercise the proxy and monitoring
         run: |
-          set -eu
+          set -euo pipefail
           for pair in frontend:8081:80 backend:8080:8080 grafana:3000:3000 prometheus:9090:9090; do
             kubectl -n food-ordering port-forward svc/${pair%%:*} ${pair#*:} >/dev/null &
           done
           sleep 15
-          python3 verify.py
+          python3 verify.py | tee smoke.txt
+      - name: Capture browser evidence
+        continue-on-error: true
+        run: |
+          for pair in frontend:8081:80 backend:8080:8080 grafana:3000:3000 prometheus:9090:9090; do
+            localport=${pair#*:}
+            if ! curl -s "http://localhost:${localport%:*}" >/dev/null; then
+              kubectl -n food-ordering port-forward svc/${pair%%:*} ${pair#*:} >/dev/null &
+            fi
+          done
+          python3 -m pip install playwright
+          python3 -m playwright install chromium
+          python3 capture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: food-evidence
+          path: |
+            evidence/
+            smoke.txt
       - name: Publish verified images
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,4 +64,7 @@ jobs:
             docker push ghcr.io/lochansharmaa/food-$app:v1
           done
       - if: failure()
-        run: kubectl -n food-ordering get pods,events
+        run: |
+          kubectl -n food-ordering get pods,events
+          kubectl -n food-ordering logs deploy/grafana --tail=40
+          kubectl -n food-ordering logs deploy/backend --tail=30
