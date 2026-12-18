@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+- name: Food
+  type: file
+  options:
+    path: /var/lib/food

@@ -1,0 +1,6 @@
+credentials.env
+node_modules/
+target/
+dist/
+.angular/
+.env
